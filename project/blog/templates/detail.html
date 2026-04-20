@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Blog Detail{% endblock %}
+
+{% block content %}
+    <!-- news details -->
+    <div class="container my-5">
+      <div class="row">
+        <div class="col-lg-12 mx-auto">
+          <!-- Post Details -->
+          <div class="card">
+            <img src="{{ blog.image }}" class="card-img-top" alt="{{ blog.title }}" />
+            <div class="card-body">
+              <h2 class="card-title">
+                {{ blog.title }}
+              </h2>
+              <p class="text-muted">Published on {{ blog.created_at }}</p>
+              <p class="card-text">
+                {{ blog.content|safe }}
+              </p>
+
+              <!-- Like Button (Without AJAX) -->
+              <form method="POST" action="{% url 'like_blog' blog.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger">
+                  <i class="fa fa-heart"></i> Like
+                </button>
+                <span>{{ blog.likes }}</span> Likes
+              </form>
+
+              <!-- Comment Count -->
+              <div class="mt-2">
+                <i class="fa fa-comment text-primary"></i>
+                <span>{{ blog.comments.count }}</span> Comments
+              </div>
+            </div>
+          </div>
+
+          <!-- Comments Section -->
+          <div class="mt-4">
+            <h4>Comments ({{ blog.comments.count }})</h4>
+            <ul class="list-group">
+              {% for comment in blog.comments.all %}
+              <li class="list-group-item">
+                <p class="mb-1">
+                  <strong>{{ comment.author }}:</strong> {{ comment.body }}
+                </p>
+                <small class="text-muted">{{ comment.created_at }}</small>
+              </li>
+              {% empty %}
+              <li class="list-group-item text-muted">
+                No comments yet. Be the first to comment!
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <!-- Comment Form -->
+          <div class="mt-4">
+            <h4>Leave a Comment</h4>
+            <form method="POST">
+              {% csrf_token %}
+              {{ form.as_p }}
+              <button type="submit" class="btn btn-primary">
+                Post Comment
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+{% endblock %}
